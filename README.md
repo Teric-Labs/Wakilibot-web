@@ -11,6 +11,9 @@ Consumer-facing React application for WakiliBot, an AI-assisted financial consum
 - Complaint submission and status workflows
 - Document archive
 - Responsive Material UI interface
+- End-to-end request tracing: every call carries an `X-Request-ID` so the
+  dashboard's System Health page can follow a user action through the API and
+  the Wakilibot agent
 - Redux Toolkit state management with persisted preferences
 
 ## Technology
