@@ -31,6 +31,7 @@ import {
   SignOutIcon,
 } from './icons';
 import api from '../services/api';
+import { getLastRequestId } from '../services/trace';
 import { useLanguage } from '../hooks/useLanguage';
 import { synthesizeToFile } from '../services/sparkTTS';
 import { tokens } from '../styles/theme';
@@ -519,8 +520,10 @@ const ChatInterface = ({ user, onLogout, onLogin, onSignup }) => {
         intent
       );
     } catch {
+      const requestId = getLastRequestId();
+      const reference = requestId ? ` Reference: ${requestId}` : '';
       handleNewMessage({
-        text: t('errors', 'cannotReach'),
+        text: `${t('errors', 'cannotReach')}${reference}`,
         isUser: false,
         isError: true,
       });

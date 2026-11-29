@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 /**
  * End-to-end request tracing for the public web app.
  *
@@ -30,6 +28,12 @@ export const getLastRequestId = () => lastRequestId;
 export const installRequestTracing = () => {
   if (installed || typeof window === 'undefined') return;
   installed = true;
+
+  // Loaded lazily so importing this module (e.g. from a component test) does
+  // not pull axios's ESM build into environments that never install tracing.
+  // eslint-disable-next-line global-require
+  const axiosModule = require('axios');
+  const axios = axiosModule.default || axiosModule;
 
   axios.interceptors.request.use((config) => {
     config.headers = config.headers || {};
