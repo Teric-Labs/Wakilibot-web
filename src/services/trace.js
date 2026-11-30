@@ -83,9 +83,11 @@ export const installRequestTracing = () => {
   }
 };
 
-export default {
+const trace = {
   newRequestId,
   rememberRequestId,
   getLastRequestId,
   installRequestTracing,
 };
+
+export default trace;
