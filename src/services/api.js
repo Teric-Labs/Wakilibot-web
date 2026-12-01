@@ -7,6 +7,29 @@ const API_BASE_URL = process.env.REACT_APP_AGENT_URL || 'https://wakilibot-agent
 const BACKEND_API_URL = process.env.REACT_APP_BACKEND_URL || 'https://wakilibot-main-tum2.onrender.com';
 const ATEKER_TRANSLATION_API_URL = 'https://translate.atekervoices.com/translate';
 
+// The agent only serves a signed-in user's conversations to the holder of
+// that user's token, so attach it to every agent request. Guests have no
+// token and use their random guest_ ID instead.
+export const agentAuthHeaders = (url = '') => {
+  if (!String(url).startsWith(API_BASE_URL)) return {};
+  try {
+    const user = JSON.parse(localStorage.getItem('wakilibot_user') || 'null');
+    return user?.access_token && !user?.isGuest ? { Authorization: `Bearer ${user.access_token}` } : {};
+  } catch {
+    return {};
+  }
+};
+
+if (axios?.interceptors?.request?.use) {
+  axios.interceptors.request.use((config) => {
+    const auth = agentAuthHeaders(config.url);
+    if (auth.Authorization && !config.headers?.Authorization) {
+      config.headers = { ...(config.headers || {}), ...auth };
+    }
+    return config;
+  });
+}
+
 // Speech and translation are routed through the agent backend, which reaches the Ateker
 // services server-side. This avoids CORS issues and keeps credentials off the client.
 // See services/sparkTTS.js for the WebSocket TTS streaming path.
@@ -1468,11 +1491,21 @@ const api = {
   },
 
   // Password Reset endpoints (Backend service)
-  resetPassword: async (email, newPassword, confirmPassword) => {
+  // Step 1: email a single-use reset link. The response is the same whether
+  // or not the email is registered.
+  requestPasswordReset: async (email) => {
+    const response = await axios.post(BACKEND_API_URL + '/auth/forgot-password', { email }, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 15000,
+    });
+    return response.data;
+  },
+
+  // Step 2: set the new password using the token from the emailed link.
+  resetPassword: async (token, newPassword, confirmPassword) => {
     try {
-      console.log('API: Resetting password for:', email);
       const response = await axios.post(BACKEND_API_URL + '/auth/reset-password', {
-        email: email,
+        token,
         new_password: newPassword,
         confirm_password: confirmPassword
       }, {
