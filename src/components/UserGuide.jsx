@@ -84,12 +84,13 @@ const UserGuide = () => (
       </Line>
       <Line>
         First message returns a menu: <Code>1</Code> complaint, <Code>2</Code> status,{' '}
-        <Code>3</Code> fraud, <Code>4</Code> rights.
+        <Code>3</Code> fraud, <Code>4</Code> rights. Choosing 1–3 asks for the details
+        you need to send next (company, case ID, or fraud description).
       </Line>
       <Line>
         Language (default English): start with a code, then a dash — e.g.{' '}
-        <Code>lug-Njagala okuteeka complaint</Code>, <Code>swa: habari</Code>,{' '}
-        <Code>en-hello</Code>.
+        <Code>lug-</Code>, <Code>swa:</Code>, <Code>nyn-</Code>, <Code>ach-</Code>,{' '}
+        <Code>teo-</Code>, <Code>en-hello</Code>.
       </Line>
       <Line>
         Codes: <Code>lug</Code> Luganda, <Code>swa</Code> Swahili, <Code>nyn</Code> Runyankole,{' '}
