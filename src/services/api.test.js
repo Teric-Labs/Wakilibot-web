@@ -1,6 +1,9 @@
 // axios@1.8+ ships an ESM-only "main" entry that CRA's bundled Jest can't
 // parse; a plain jest.mock('axios') still loads the real module to derive
 // its shape, so it must be fully replaced with an explicit factory instead.
+import axios from 'axios';
+import api, { agentAuthHeaders } from './api';
+
 jest.mock('axios', () => ({
   get: jest.fn(),
   post: jest.fn(),
@@ -10,9 +13,6 @@ jest.mock('axios', () => ({
 jest.mock('../store', () => ({
   store: { getState: () => ({ language: { selectedLanguage: 'en' } }) },
 }));
-
-import axios from 'axios';
-import api from './api';
 
 beforeEach(() => {
   localStorage.clear();
@@ -55,15 +55,27 @@ describe('registerUser', () => {
   });
 });
 
-describe('resetPassword', () => {
-  test('posts email/new/confirm password to the reset endpoint', async () => {
+describe('password reset', () => {
+  test('requestPasswordReset posts only the email to forgot-password', async () => {
     axios.post.mockResolvedValue({ data: { success: true } });
 
-    await api.resetPassword('a@b.com', 'newpass1', 'newpass1');
+    await api.requestPasswordReset('a@b.com');
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'https://wakilibot-main-tum2.onrender.com/auth/forgot-password',
+      { email: 'a@b.com' },
+      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
+    );
+  });
+
+  test('resetPassword posts the emailed token, never an email', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await api.resetPassword('tok123', 'newpass12', 'newpass12');
 
     expect(axios.post).toHaveBeenCalledWith(
       'https://wakilibot-main-tum2.onrender.com/auth/reset-password',
-      { email: 'a@b.com', new_password: 'newpass1', confirm_password: 'newpass1' },
+      { token: 'tok123', new_password: 'newpass12', confirm_password: 'newpass12' },
       expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
     );
   });
@@ -212,5 +224,20 @@ describe('utils.formatResponseTime', () => {
 
   test('formats durations of 1 second or more in seconds', () => {
     expect(api.utils.formatResponseTime(1.5)).toBe('1.50s');
+  });
+});
+
+describe('agentAuthHeaders', () => {
+  const AGENT = 'https://wakilibot-agent-0wm0.onrender.com';
+
+  test('sends the signed-in user token to the agent only', () => {
+    localStorage.setItem('wakilibot_user', JSON.stringify({ user_id: 'u1', access_token: 'tok' }));
+    expect(agentAuthHeaders(`${AGENT}/agents/conversations/u1`)).toEqual({ Authorization: 'Bearer tok' });
+    expect(agentAuthHeaders('https://wakilibot-main-tum2.onrender.com/complaints')).toEqual({});
+  });
+
+  test('guests send no token', () => {
+    localStorage.setItem('wakilibot_user', JSON.stringify({ user_id: 'guest_1', isGuest: true }));
+    expect(agentAuthHeaders(`${AGENT}/agents/conversations`)).toEqual({});
   });
 });

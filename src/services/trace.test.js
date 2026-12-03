@@ -1,5 +1,12 @@
 // axios@1.8+ ships an ESM-only "main" entry that CRA's bundled Jest can't
 // parse; mock it so the trace utility's interceptor wiring is a no-op here.
+import {
+  getLastRequestId,
+  installRequestTracing,
+  newRequestId,
+  rememberRequestId,
+} from './trace';
+
 jest.mock('axios', () => ({
   __esModule: true,
   default: {
@@ -9,13 +16,6 @@ jest.mock('axios', () => ({
     },
   },
 }));
-
-import {
-  getLastRequestId,
-  installRequestTracing,
-  newRequestId,
-  rememberRequestId,
-} from './trace';
 
 describe('request tracing', () => {
   const originalFetch = global.fetch;

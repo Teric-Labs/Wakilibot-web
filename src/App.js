@@ -9,6 +9,7 @@ import SignupPage from './components/SignupPage';
 import HowItWorksPage from './components/HowItWorksPage';
 import AboutUsPage from './components/AboutUsPage';
 import EvidenceUploadPage from './components/EvidenceUploadPage';
+import PasswordResetRequest from './components/PasswordResetRequest';
 import { store, persistor } from './store';
 import baseTheme from './styles/theme';
 import api from './services/api';
@@ -25,8 +26,17 @@ const readEvidenceTokenFromLocation = () => {
   }
 };
 
+const readResetTokenFromLocation = () => {
+  try {
+    return new URLSearchParams(window.location.search).get('reset_token');
+  } catch {
+    return null;
+  }
+};
+
 const App = () => {
-  const [currentPage, setCurrentPage] = useState('landing');
+  const [resetToken, setResetToken] = useState(() => readResetTokenFromLocation());
+  const [currentPage, setCurrentPage] = useState(() => (readResetTokenFromLocation() ? 'reset' : 'landing'));
   const [user, setUser] = useState(null);
   const [evidenceToken, setEvidenceToken] = useState(() => readEvidenceTokenFromLocation());
 
@@ -40,6 +50,9 @@ const App = () => {
     api.performBackgroundHealthCheck().catch((err) => {
       console.warn('[App] Background health check error:', err);
     });
+
+    // An emailed reset link wins over any stored session.
+    if (readResetTokenFromLocation()) return;
 
     const storedUser = api.utils.getStoredUserData();
     if (storedUser?.user_id && !storedUser?.isGuest) {
@@ -102,6 +115,15 @@ const App = () => {
   const handleShowHowItWorks = () => setCurrentPage('how-it-works');
   const handleShowAboutUs = () => setCurrentPage('about-us');
 
+  const leaveResetPage = () => {
+    setResetToken(null);
+    // Drop the single-use token from the address bar and history.
+    const url = new URL(window.location.href);
+    url.searchParams.delete('reset_token');
+    window.history.replaceState({}, '', url.pathname + url.search);
+    setCurrentPage('login');
+  };
+
   const leaveEvidencePage = () => {
     setEvidenceToken(null);
     const url = new URL(window.location.href);
@@ -134,7 +156,11 @@ const App = () => {
               onBack={handleBackToLanding}
               onSwitchToSignup={handleShowSignup}
               onContinueAsGuest={handleContinueAsGuest}
+              onForgotPassword={() => setCurrentPage('reset')}
             />
+          )}
+          {currentPage === 'reset' && (
+            <PasswordResetRequest resetToken={resetToken} onBack={leaveResetPage} onDone={leaveResetPage} />
           )}
           {currentPage === 'signup' && (
             <SignupPage

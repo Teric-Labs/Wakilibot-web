@@ -24,6 +24,7 @@ const LoginPage = ({
   onBack,
   onSwitchToSignup,
   onContinueAsGuest,
+  onForgotPassword,
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -165,6 +166,14 @@ const LoginPage = ({
           >
             {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Continue'}
           </Button>
+          {onForgotPassword && (
+            <Box sx={{ textAlign: 'center', mb: 2 }}>
+              <Link component="button" type="button" onClick={onForgotPassword} underline="hover"
+                sx={{ color: tokens.navy, fontSize: '0.9rem' }}>
+                Forgot password?
+              </Link>
+            </Box>
+          )}
         </Box>
 
         <Typography sx={{ textAlign: 'center', color: tokens.muted, mb: 2 }}>
