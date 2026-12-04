@@ -25,16 +25,19 @@ export const rememberRequestId = (requestId) => {
 
 export const getLastRequestId = () => lastRequestId;
 
-export const installRequestTracing = () => {
+// The axios instance is passed in by the caller (src/index.js) rather than
+// required here: CRA's webpack treats axios's `.cjs` build as a static asset,
+// so `require('axios')` returns a file URL string, and a top-level import
+// would pull axios's ESM build into component tests that import this module.
+export const installRequestTracing = (axios) => {
   if (installed || typeof window === 'undefined') return;
   installed = true;
 
-  // Loaded lazily so importing this module (e.g. from a component test) does
-  // not pull axios's ESM build into environments that never install tracing.
-  // eslint-disable-next-line global-require
-  const axiosModule = require('axios');
-  const axios = axiosModule.default || axiosModule;
+  if (axios && axios.interceptors) installAxiosTracing(axios);
+  installFetchTracing();
+};
 
+const installAxiosTracing = (axios) => {
   axios.interceptors.request.use((config) => {
     config.headers = config.headers || {};
     if (!config.headers[HEADER]) config.headers[HEADER] = newRequestId();
@@ -58,7 +61,9 @@ export const installRequestTracing = () => {
       return Promise.reject(error);
     }
   );
+};
 
+const installFetchTracing = () => {
   if (typeof window.fetch === 'function') {
     const originalFetch = window.fetch.bind(window);
     window.fetch = async (input, init = {}) => {
