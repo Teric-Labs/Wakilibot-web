@@ -89,12 +89,11 @@ const UserGuide = () => (
       </Line>
       <Line>
         Language (default English): start with a code, then a dash — e.g.{' '}
-        <Code>lug-</Code>, <Code>swa:</Code>, <Code>nyn-</Code>, <Code>ach-</Code>,{' '}
-        <Code>teo-</Code>, <Code>en-hello</Code>.
+        <Code>lug-hello</Code>, <Code>en-hello</Code>.
       </Line>
       <Line>
-        Codes: <Code>lug</Code> Luganda, <Code>swa</Code> Swahili, <Code>nyn</Code> Runyankole,{' '}
-        <Code>ach</Code> Acholi, <Code>teo</Code> Ateso, <Code>en</Code> English.
+        Codes: <Code>en</Code> English, <Code>lug</Code> Luganda.
+        {/* More languages when STT/TTS/translation are E2E: swa, nyn, ach, teo, xog */}
       </Line>
       <Line>
         Send <Code>MENU</Code> or <Code>HELP</Code> anytime to see the menu again.
@@ -105,7 +104,7 @@ const UserGuide = () => (
       <Line>
         Dial <Code>{USSD_CODE}</Code> on any feature phone or smartphone.
       </Line>
-      <Line>1. Choose language (English, Luganda, Swahili, Runyankole, Acholi, Ateso).</Line>
+      <Line>1. Choose language (English or Luganda).</Line>
       <Line>2. Then choose: 1 Complaint · 2 Status · 3 Fraud · 4 Rights.</Line>
       <Line>3. Follow the prompts. Screens are short — keep answers brief.</Line>
       <Line>

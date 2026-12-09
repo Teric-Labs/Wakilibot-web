@@ -3,7 +3,7 @@ import { store } from '../store';
 import { toSttReadyWav } from './audioConvert';
 
 // Service URLs (Render endpoints by default, configurable via REACT_APP_* environment variables)
-const API_BASE_URL = process.env.REACT_APP_AGENT_URL || 'https://wakilibot-agent-0wm0.onrender.com';
+const API_BASE_URL = process.env.REACT_APP_AGENT_URL || 'https://agent.wakilibot.com';
 const BACKEND_API_URL = process.env.REACT_APP_BACKEND_URL || 'https://wakilibot-main-tum2.onrender.com';
 const ATEKER_TRANSLATION_API_URL = 'https://translate.atekervoices.com/translate';
 
@@ -33,24 +33,26 @@ if (axios?.interceptors?.request?.use) {
 // Speech and translation are routed through the agent backend, which reaches the Ateker
 // services server-side. This avoids CORS issues and keeps credentials off the client.
 // See services/sparkTTS.js for the WebSocket TTS streaming path.
+// Active E2E languages only (English + Luganda). Others stay commented until
+// STT / TTS / translation can serve them end-to-end.
 const ATEKER_LANGUAGE_MAP = {
-  en: { translation: 'eng', asr: 'eng', tts: 'eng' },
-  sw: { translation: 'swh', asr: 'swa', tts: 'swa' },
+  en: { translation: 'eng', asr: 'en', tts: 'eng' },
   lg: { translation: 'lug', asr: 'lug', tts: 'lug' },
-  ac: { translation: 'ach', asr: 'ach', tts: 'ach' },
-  at: { translation: 'teo', asr: 'teo', tts: 'teo' },
-  nyn: { translation: 'nyn', asr: 'nyn', tts: 'nyn' },
-  xog: { translation: 'xog', asr: 'xog', tts: 'xog' },
+  // sw: { translation: 'swh', asr: 'swa', tts: 'swa' },
+  // ac: { translation: 'ach', asr: 'ach', tts: 'ach' },
+  // at: { translation: 'teo', asr: 'teo', tts: 'teo' },
+  // nyn: { translation: 'nyn', asr: 'nyn', tts: 'nyn' },
+  // xog: { translation: 'xog', asr: 'xog', tts: 'xog' },
 };
 
 const LANGUAGE_ALIASES = {
   english: 'en', eng: 'en', en: 'en',
-  swahili: 'sw', swa: 'sw', swh: 'sw', sw: 'sw',
   luganda: 'lg', lug: 'lg', lg: 'lg',
-  acholi: 'ac', ach: 'ac', ac: 'ac',
-  ateso: 'at', teo: 'at', at: 'at',
-  runyankole: 'nyn', nyn: 'nyn',
-  lusoga: 'xog', xog: 'xog',
+  // swahili: 'sw', swa: 'sw', swh: 'sw', sw: 'sw',
+  // acholi: 'ac', ach: 'ac', ac: 'ac',
+  // ateso: 'at', teo: 'at', at: 'at',
+  // runyankole: 'nyn', nyn: 'nyn',
+  // lusoga: 'xog', xog: 'xog',
 };
 
 const normalizeLanguageCode = (language) => {
@@ -157,17 +159,11 @@ const prepareTTSContent = (text, responseData = null) => {
   return composed || 'Here is the response.';
 };
 
-// Browser locale per supported language, used when the reply is spoken with a voice
-// installed on the device. Luganda, Ateso, Acholi and Runyankole have no widely shipped
-// locale yet, so those fall back to a Ugandan English voice where one exists.
+// Browser locale for active languages (English + Luganda).
 const SPEECH_LOCALES = {
   en: 'en-UG',
-  sw: 'sw-KE',
   lg: 'en-UG',
-  ac: 'en-UG',
-  at: 'en-UG',
-  nyn: 'en-UG',
-  xog: 'en-UG',
+  // Deferred: sw: 'sw-KE', ac/at/nyn/xog: 'en-UG'
 };
 
 const getSpeechLocale = (language) => SPEECH_LOCALES[normalizeLanguageCode(language)] || 'en-UG';
@@ -347,7 +343,7 @@ const getAppropriateUserId = () => {
 // Mirror of GET /intents on the agent, used only when the catalog cannot be fetched
 // (offline, agent restarting) so the topic menu never disappears from the chat screen.
 // Ids must stay aligned with Wakilibot-agent/utils/intent_catalog.py.
-// Translations cover all 7 supported UI languages.
+// Intent catalog copy — active UI languages are English + Luganda.
 const FALLBACK_INTENTS_BY_LANG = {
   en: [
     {

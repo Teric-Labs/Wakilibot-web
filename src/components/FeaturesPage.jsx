@@ -109,7 +109,7 @@ const FeaturesPage = ({ onBack, onLogin, onSignup, onHowItWorks, onAboutUs }) =>
       icon: <LanguageIcon sx={{ fontSize: 32 }} />,
       title: 'Multi-Language Support',
       description: 'Chat with Wakilibot in your preferred language including local Ugandan dialects.',
-      features: ['English', 'Luganda', 'Ateso', 'Acholi', 'Runyakore', 'Lusoga', 'Lumasaba', 'Swahili']
+      features: ['English', 'Luganda'] # more dialects when STT/TTS/translation are E2E
     },
     {
       icon: <SupportIcon sx={{ fontSize: 32 }} />,

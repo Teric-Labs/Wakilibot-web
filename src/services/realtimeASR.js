@@ -1,48 +1,35 @@
 /**
- * Real-time ASR via Ateker WebSocket streaming (legacy dual-socket client).
+ * Real-time ASR via Ateker staging WebSocket (optional / unused by current UI).
  *
- * Preferred production path is agent HTTP POST /transcribe → Voicebox
- * (https://stt-voicebox.atekervoices.com/docs). This module is unused by the
- * current UI; Voicebox realtime is at wss://stt-voicebox.atekervoices.com/v1/realtime.
+ * Preferred production path is agent HTTP POST /transcribe →
+ * https://stt-staging.atekervoices.com/v1/transcribe
+ * (docs: https://stt-staging.atekervoices.com/docs).
  *
- * Architecture (legacy dual socket):
- *   - Control socket: manages engine parameters (language, silence, VAD).
- *   - Data socket: streams raw PCM and receives transcription events.
+ * Staging realtime: wss://stt-staging.atekervoices.com/v1/realtime?language=en|lug|auto
+ * Protocol (per OpenAPI): raw 16-bit PCM binary, or JSON messages
+ * (`audio` base64 PCM, `partial`, `final`, `reset`, `flush`).
  *
- * Audio format sent: Int16LE mono PCM at the AudioContext sample rate (target 16 kHz).
- * Packet structure: [4-byte metadata length LE] + [metadata JSON] + [PCM bytes]
- *
- * Events received on data socket:
- *   { type: "recording_start" | event: "speech_started" }   → VAD detected speech
- *   { type: "realtime", text, is_final: false }              → interim transcript
- *   { type: "recording_stop" | event: "speech_stopped" }     → silence timeout
- *   { type: "fullSentence", text, is_final: true }           → committed utterance
+ * This dual-socket client is legacy; keep URLs pointed at staging for any
+ * future realtime wiring. The chat UI still uses the agent HTTP path.
  */
 
 const CONTROL_WS_URL =
-  process.env.REACT_APP_ASR_CONTROL_URL || 'wss://stt-voicebox.atekervoices.com/v1/realtime';
+  process.env.REACT_APP_ASR_CONTROL_URL || 'wss://stt-staging.atekervoices.com/v1/realtime';
 
 const DATA_WS_URL =
-  process.env.REACT_APP_ASR_DATA_URL || 'wss://stt-voicebox.atekervoices.com/v1/realtime';
+  process.env.REACT_APP_ASR_DATA_URL || 'wss://stt-staging.atekervoices.com/v1/realtime';
 
-// Language code mapping from our app codes to ASR engine codes
+// Active E2E ASR languages: English + Luganda (staging /health).
 const ASR_LANGUAGE_MAP = {
-  en: 'eng',
-  eng: 'eng',
-  sw: 'swa',
-  swa: 'swa',
+  en: 'en',
+  eng: 'en',
   lg: 'lug',
   lug: 'lug',
-  ac: 'ach',
-  ach: 'ach',
-  at: 'teo',
-  teo: 'teo',
-  nyn: 'nyn',
-  xog: 'xog',
-  kin: 'kin',
-  lgg: 'lgg',
-  myx: 'myx',
-  ttj: 'ttj',
+  // Deferred until E2E STT support:
+  // sw: 'sw', swa: 'sw',
+  // ac: 'auto', ach: 'auto',
+  // at: 'auto', teo: 'auto',
+  // nyn: 'auto', xog: 'auto',
 };
 
 const DEFAULT_SILENCE_TIMEOUT = 0.5; // seconds
@@ -359,7 +346,7 @@ export const startRealtimeASR = async (options = {}) => {
  * Translate a language code to the ASR engine format.
  */
 export const toAsrLanguageCode = (language) => {
-  return ASR_LANGUAGE_MAP[(language || 'en').toLowerCase()] || 'eng';
+  return ASR_LANGUAGE_MAP[(language || 'en').toLowerCase()] || 'auto';
 };
 
 const realtimeASR = { startRealtimeASR, toAsrLanguageCode };

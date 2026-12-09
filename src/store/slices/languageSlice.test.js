@@ -40,9 +40,16 @@ describe('languageSlice reducer', () => {
   });
 
   test('initializeLanguage reads from localStorage and marks initialized', () => {
+    window.localStorage.setItem('wakilibot_language', 'lg');
+    const state = reducer(baseState, initializeLanguage());
+    expect(state.selectedLanguage).toBe('lg');
+    expect(state.isInitialized).toBe(true);
+  });
+
+  test('initializeLanguage ignores deferred languages saved in localStorage', () => {
     window.localStorage.setItem('wakilibot_language', 'sw');
     const state = reducer(baseState, initializeLanguage());
-    expect(state.selectedLanguage).toBe('sw');
+    expect(state.selectedLanguage).toBe('en');
     expect(state.isInitialized).toBe(true);
   });
 
@@ -53,7 +60,7 @@ describe('languageSlice reducer', () => {
   });
 
   test('resetLanguage resets to English and mirrors to localStorage', () => {
-    const dirtyState = { selectedLanguage: 'xog', isInitialized: true, languageOptions: LANGUAGE_OPTIONS };
+    const dirtyState = { selectedLanguage: 'lg', isInitialized: true, languageOptions: LANGUAGE_OPTIONS };
     const state = reducer(dirtyState, resetLanguage());
     expect(state.selectedLanguage).toBe('en');
     expect(state.isInitialized).toBe(true);
@@ -62,17 +69,17 @@ describe('languageSlice reducer', () => {
 });
 
 describe('languageSlice selectors', () => {
-  const rootState = { language: { selectedLanguage: 'ac', isInitialized: true, languageOptions: LANGUAGE_OPTIONS } };
+  const rootState = { language: { selectedLanguage: 'lg', isInitialized: true, languageOptions: LANGUAGE_OPTIONS } };
 
   test('selectLanguage/selectIsInitialized/selectLanguageOptions read through to state.language', () => {
-    expect(selectLanguage(rootState)).toBe('ac');
+    expect(selectLanguage(rootState)).toBe('lg');
     expect(selectIsInitialized(rootState)).toBe(true);
     expect(selectLanguageOptions(rootState)).toBe(LANGUAGE_OPTIONS);
   });
 
   test('selectCurrentLanguageInfo finds the matching option', () => {
     expect(selectCurrentLanguageInfo(rootState)).toEqual(
-      LANGUAGE_OPTIONS.find((lang) => lang.code === 'ac')
+      LANGUAGE_OPTIONS.find((lang) => lang.code === 'lg')
     );
   });
 

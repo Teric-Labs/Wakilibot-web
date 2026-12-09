@@ -1,15 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { t as translateFn } from '../i18n/translations';
 
-// Language options with display names and codes
+// Active languages only — STT/TTS/translation are end-to-end for these today.
+// Re-enable when Ateker (or another stack) can serve each language E2E.
 export const LANGUAGE_OPTIONS = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'sw', name: 'Swahili', flag: '🇹🇿' },
   { code: 'lg', name: 'Luganda', flag: '🇺🇬' },
-  { code: 'ac', name: 'Acholi', flag: '🇺🇬' },
-  { code: 'at', name: 'Ateso', flag: '🇺🇬' },
-  { code: 'nyn', name: 'Runyankole', flag: '🇺🇬' },
-  { code: 'xog', name: 'Lusoga', flag: '🇺🇬' },
+  // { code: 'sw', name: 'Swahili', flag: '🇹🇿' },
+  // { code: 'ac', name: 'Acholi', flag: '🇺🇬' },
+  // { code: 'at', name: 'Ateso', flag: '🇺🇬' },
+  // { code: 'nyn', name: 'Runyankole', flag: '🇺🇬' },
+  // { code: 'xog', name: 'Lusoga', flag: '🇺🇬' },
 ];
 
 // Create the language context

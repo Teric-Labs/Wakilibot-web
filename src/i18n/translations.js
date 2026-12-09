@@ -1,6 +1,8 @@
 /**
  * Wakilibot UI Translations
- * Covers: English, Swahili, Luganda, Acholi, Ateso, Runyankole, Lusoga
+ * Active in the product UI: English + Luganda.
+ * Swahili / Acholi / Ateso / Runyankole / Lusoga blocks are kept below for
+ * when those languages can be served end-to-end (STT + TTS + translation).
  */
 
 const translations = {

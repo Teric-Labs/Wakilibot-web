@@ -130,7 +130,7 @@ describe('sendMessage', () => {
     const data = await api.sendMessage('Hi', null, 'en');
 
     expect(global.fetch).toHaveBeenCalledWith(
-      'https://wakilibot-agent-0wm0.onrender.com/agents/conversations',
+      'https://agent.wakilibot.com/agents/conversations',
       expect.objectContaining({ method: 'POST' })
     );
     expect(data.answer).toBe('Hello there');
@@ -161,7 +161,7 @@ describe('synthesizeSpeech', () => {
     const result = await api.synthesizeSpeech('Hello there', 'en');
 
     expect(axios.post).toHaveBeenCalledWith(
-      'https://wakilibot-agent-0wm0.onrender.com/tts',
+      'https://agent.wakilibot.com/tts',
       expect.any(FormData),
       expect.objectContaining({
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -228,7 +228,7 @@ describe('utils.formatResponseTime', () => {
 });
 
 describe('agentAuthHeaders', () => {
-  const AGENT = 'https://wakilibot-agent-0wm0.onrender.com';
+  const AGENT = 'https://agent.wakilibot.com';
 
   test('sends the signed-in user token to the agent only', () => {
     localStorage.setItem('wakilibot_user', JSON.stringify({ user_id: 'u1', access_token: 'tok' }));

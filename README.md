@@ -51,9 +51,9 @@ npm start
 
 | Variable | Required | Description |
 |---|---|---|
-| `REACT_APP_AGENT_URL` | No | WakiliBot Agent API base URL for chat/voice (default: hosted Render service) |
+| `REACT_APP_AGENT_URL` | No | WakiliBot Agent API base URL for chat/voice (default: `https://agent.wakilibot.com`) |
 | `REACT_APP_BACKEND_URL` | No | WakiliBot Core API base URL for auth/complaints/documents (default: hosted Render service) |
-| `REACT_APP_ASR_CONTROL_URL` | No | Optional realtime ASR (unused by default; HTTP `/transcribe` → Voicebox) |
+| `REACT_APP_ASR_CONTROL_URL` | No | Optional realtime ASR (unused by default; HTTP `/transcribe` → stt-staging) |
 | `REACT_APP_ASR_DATA_URL` | No | Optional realtime ASR data socket (unused by default) |
 | `REACT_APP_TTS_WS_URL` | No | Spark TTS WebSocket (default: `wss://tts-spark.atekervoices.com/v1/audio/speech/stream/ws`) |
 

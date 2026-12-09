@@ -21,19 +21,26 @@ const SPARK_TTS_WS_URL =
 
 // Map our language codes to Spark TTS voice identifiers.
 // The service supports local Ugandan voices natively.
+// Voice IDs from GET https://tts-spark.atekervoices.com/v1/voices
+// Active E2E: English + Luganda only for now.
 const VOICE_MAP = {
   en: 'eng_female_1',
-  sw: 'swa_female_1', // fallback if swa not available, will try eng
   lg: 'lug_female_4',
-  ac: 'ach_female_2',
-  at: 'teo_female_1',
-  nyn: 'nyn_female_10',
-  xog: 'lug_female_4', // Lusoga closest to Luganda voice
+  // sw: 'swa_female_1',
+  // ac: 'ach_female_2',
+  // at: 'teo_female_1',
+  // nyn: 'nyn_female_10',
+  // xog: 'xog_female_1',
 };
 
 const MALE_VOICE_MAP = {
   en: 'eng_male_1',
   lg: 'lug_male_1',
+  // sw: 'swa_male_3',
+  // ac: 'ach_male_1',
+  // at: 'teo_male_1',
+  // nyn: 'nyn_male_3',
+  // xog: 'xog_male_1',
 };
 
 const DEFAULT_TEMPERATURE = 0.7;
@@ -289,7 +296,7 @@ export const speakStreaming = (text, options = {}) => {
  * Uses the HTTP endpoint via the agent proxy.
  */
 export const synthesizeToFile = async (text, language = 'en', agentUrl) => {
-  const API_BASE = agentUrl || process.env.REACT_APP_AGENT_URL || 'https://wakilibot-agent-0wm0.onrender.com';
+  const API_BASE = agentUrl || process.env.REACT_APP_AGENT_URL || 'https://agent.wakilibot.com';
   const speechText = String(text || '').trim();
   if (!speechText) {
     throw new Error('Nothing to read aloud');
