@@ -17,7 +17,6 @@
     "react-lottie": "^1.2.10",
     "react-markdown": "^10.1.0",
     "react-redux": "^9.2.0",
-    "react-scripts": "5.0.1",
     "redux-persist": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "web-vitals": "^2.1.4"
@@ -26,7 +25,8 @@
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
-    "@testing-library/user-event": "^13.5.0"
+    "@testing-library/user-event": "^13.5.0",
+    "react-scripts": "5.0.1"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -51,5 +51,13 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "jest": {
+    "coverageThreshold": {
+      "global": {
+        "statements": 22,
+        "lines": 23
+      }
+    }
   }
 }
