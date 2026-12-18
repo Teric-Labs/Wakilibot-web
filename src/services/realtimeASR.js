@@ -2,10 +2,10 @@
  * Real-time ASR via Ateker staging WebSocket (optional / unused by current UI).
  *
  * Preferred production path is agent HTTP POST /transcribe →
- * https://stt-staging.atekervoices.com/v1/transcribe
- * (docs: https://stt-staging.atekervoices.com/docs).
+ * https://stt.phosaico.com/v1/transcribe
+ * (docs: https://stt.phosaico.com/docs).
  *
- * Staging realtime: wss://stt-staging.atekervoices.com/v1/realtime?language=en|lug|auto
+ * Staging realtime: wss://stt.phosaico.com/v1/realtime?language=en|lug|auto
  * Protocol (per OpenAPI): raw 16-bit PCM binary, or JSON messages
  * (`audio` base64 PCM, `partial`, `final`, `reset`, `flush`).
  *
@@ -14,10 +14,10 @@
  */
 
 const CONTROL_WS_URL =
-  process.env.REACT_APP_ASR_CONTROL_URL || 'wss://stt-staging.atekervoices.com/v1/realtime';
+  process.env.REACT_APP_ASR_CONTROL_URL || 'wss://stt.phosaico.com/v1/realtime';
 
 const DATA_WS_URL =
-  process.env.REACT_APP_ASR_DATA_URL || 'wss://stt-staging.atekervoices.com/v1/realtime';
+  process.env.REACT_APP_ASR_DATA_URL || 'wss://stt.phosaico.com/v1/realtime';
 
 // Active E2E ASR languages: English + Luganda (staging /health).
 const ASR_LANGUAGE_MAP = {

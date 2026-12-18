@@ -15,13 +15,13 @@
 // wss:// (not ws://): the deployed site is served over https, and browsers block a
 // plain ws:// connection from an https:// page as mixed content - the WebSocket
 // would fail to even open, regardless of whether the TTS service itself is up.
-// Ateker Spark TTS (https://tts-spark.atekervoices.com/docs) — wss avoids mixed-content on HTTPS pages.
+// Ateker Spark TTS (https://tts-spark.phosaico.com/docs) — wss avoids mixed-content on HTTPS pages.
 const SPARK_TTS_WS_URL =
-  process.env.REACT_APP_TTS_WS_URL || 'wss://tts-spark.atekervoices.com/v1/audio/speech/stream/ws';
+  process.env.REACT_APP_TTS_WS_URL || 'wss://tts-spark.phosaico.com/v1/audio/speech/stream/ws';
 
 // Map our language codes to Spark TTS voice identifiers.
 // The service supports local Ugandan voices natively.
-// Voice IDs from GET https://tts-spark.atekervoices.com/v1/voices
+// Voice IDs from GET https://tts-spark.phosaico.com/v1/voices
 // Active E2E: English + Luganda only for now.
 const VOICE_MAP = {
   en: 'eng_female_1',

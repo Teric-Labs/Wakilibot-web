@@ -9,7 +9,7 @@ let activeAbort = null;
 /**
  * Speak an assistant reply aloud using the Spark TTS WebSocket stream.
  *
- * Connects directly to ws://tts.atekervoices.com (not subject to CORS), receives
+ * Connects directly to ws://tts-spark.phosaico.com (not subject to CORS), receives
  * PCM chunks in real time, and plays them through Web Audio API. When autoplay is
  * blocked by the browser, the hook reports `needsGesture` so the UI can ask the
  * user to tap the speaker icon once.
